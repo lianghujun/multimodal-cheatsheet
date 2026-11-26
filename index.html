@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文生图 / 视频模型速查手册</title>
+<style>
+  :root{
+    --paper:#fbfaf6; --card:#ffffff; --ink:#20242c; --muted:#646d79;
+    --line:#e6e0d4; --soft:#f5f1e8; --accent:#c2410c;
+    --open:#0f766e; --open-bg:#e8f4f1;
+    --part:#6d4c9f; --part-bg:#f3edfa;
+    --closed:#a16207; --closed-bg:#fdf4e0;
+    --warn:#b91c1c; --warn-bg:#fdecec;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font:15px/1.75 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;}
+  .page{max-width:1080px;margin:0 auto;padding:36px 24px 64px}
+  header .kicker{font-size:12px;letter-spacing:.18em;color:var(--accent);font-weight:700;margin:0 0 8px}
+  h1{font-size:30px;line-height:1.3;margin:0 0 8px;letter-spacing:-.01em}
+  .sub{color:var(--muted);margin:0 0 14px;font-size:15px}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+  .chip{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;
+    padding:3px 10px;background:var(--card)}
+  .chip b{color:var(--ink);font-weight:600}
+  .actions{margin:14px 0 0}
+  .btn{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:999px;
+    padding:8px 16px;font-size:13px;cursor:pointer}
+  .btn.ghost{background:var(--card);color:var(--accent)}
+  .btn:hover{opacity:.9}
+
+  .how{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:26px 0 8px}
+  .how .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .how b{display:block;font-size:13px;color:var(--accent);letter-spacing:.08em;margin-bottom:4px}
+  .how span{font-size:13.5px;color:var(--muted);line-height:1.7}
+
+  nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px;padding:10px 0;border-bottom:1px solid var(--line)}
+  nav a{font-size:12.5px;color:var(--muted);text-decoration:none;border:1px solid var(--line);
+    border-radius:999px;padding:4px 11px;background:var(--card)}
+  nav a:hover{color:var(--accent);border-color:var(--accent)}
+
+  section{margin-top:40px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:6px}
+  .sec-head .num{font-size:12px;letter-spacing:.16em;color:var(--accent);font-weight:700}
+  .sec-head h2{font-size:23px;margin:0}
+  .lead{color:var(--muted);font-size:14px;margin:8px 0 16px;max-width:820px}
+  .lead b{color:var(--ink)}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;
+    box-shadow:0 1px 2px rgba(32,36,44,.04),0 8px 24px rgba(32,36,44,.05);margin:14px 0}
+  .card h3{font-size:16px;margin:0 0 6px}
+  .card p{margin:0;color:var(--muted);font-size:14px}
+  .note{font-size:12.5px;color:var(--muted);background:var(--soft);border-radius:10px;
+    padding:9px 12px;margin:10px 0 0;line-height:1.7}
+  .note b{color:var(--ink)}
+
+  .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  thead th{background:var(--soft);text-align:left;font-size:11.5px;letter-spacing:.06em;
+    color:var(--muted);font-weight:700;padding:9px 11px;border-bottom:1px solid var(--line);white-space:nowrap}
+  tbody td{padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.65}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:nth-child(even) td{background:#fdfcf9}
+  tr.group td{background:var(--soft)!important;font-size:11.5px;letter-spacing:.12em;
+    color:var(--muted);font-weight:700;padding:6px 11px}
+  td.fam{font-weight:600;white-space:nowrap}
+  td.fam small{display:block;font-weight:400;color:var(--muted);font-size:11px;letter-spacing:.02em}
+  td.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+  .lic{font-size:11.5px;font-weight:700;white-space:nowrap}
+  .lic.open{color:var(--open)} .lic.part{color:var(--part)} .lic.closed{color:var(--closed)}
+  .tag{display:inline-block;font-size:10.5px;border-radius:4px;padding:0 5px;margin-left:6px;
+    border:1px solid currentColor;color:var(--muted);vertical-align:1px}
+  code{font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:12px;
+    background:var(--soft);border-radius:4px;padding:1px 5px}
+
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .mini{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+  .mini .m{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 13px}
+  .mini b{display:block;font-size:13px;margin-bottom:2px}
+  .mini span{font-size:12.5px;color:var(--muted)}
+
+  .flow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:14px 0}
+  .flow svg{display:block;width:100%;height:auto}
+  .flow text{fill:var(--ink);font-family:inherit}
+  .flow .mut{fill:var(--muted)}
+
+  .callout{border-left:4px solid var(--accent);background:var(--card);border:1px solid var(--line);
+    border-radius:0 12px 12px 0;padding:14px 16px;margin:14px 0;font-size:13.5px;line-height:1.8}
+  .callout b{color:var(--accent)}
+  .callout.good{border-left-color:var(--open)} .callout.good b{color:var(--open)}
+  .callout.bad{border-left-color:var(--warn)} .callout.bad b{color:var(--warn)}
+
+  .cover-toc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:24px 0 0}
+  .cover-toc a{display:block;text-decoration:none;color:inherit;border:1px solid var(--line);
+    border-radius:10px;padding:11px 13px;background:var(--card)}
+  .cover-toc a:hover{border-color:var(--accent)}
+  .cover-toc b{display:block;font-size:13px;color:var(--accent);letter-spacing:.04em}
+  .cover-toc span{font-size:12.5px;color:var(--muted);line-height:1.65}
+
+  footer{margin-top:48px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:12px;line-height:1.9}
+  footer a{color:#2f5d8a;text-decoration:none}
+  footer a:hover{text-decoration:underline}
+
+  @media screen and (max-width:820px){
+    .page{padding:24px 14px 48px}
+    h1{font-size:24px}
+    .how{grid-template-columns:1fr}
+    .two,.mini{grid-template-columns:1fr}
+    nav{position:static}
+  }
+
+  @page{size:A4;margin:13mm 12mm 14mm}
+  @media print{
+    body{background:#fff;font-size:10.5pt;line-height:1.6}
+    .page{max-width:none;padding:0}
+    .actions,nav,.screen-only{display:none!important}
+    .how{grid-template-columns:repeat(3,1fr);gap:8px}
+    .card,.flow,.callout,.table-wrap{box-shadow:none}
+    h1{font-size:24pt;margin-bottom:6pt}
+    .sub{font-size:10pt;margin-bottom:6pt}
+    .chip{font-size:9pt;padding:1pt 6pt}
+    .how .box{padding:8pt 9pt}
+    .how span,.how b{font-size:9pt}
+    section{margin-top:14pt;break-inside:auto}
+    .sec-head h2{font-size:15pt}
+    .sec-head .num{font-size:8.5pt}
+    .lead{font-size:9pt;margin:4pt 0 8pt}
+    table{font-size:8.6pt}
+    thead{display:table-header-group}
+    thead th{padding:4pt 5pt;font-size:8pt}
+    tbody td{padding:4pt 5pt;line-height:1.45}
+    tr{break-inside:avoid}
+    tr.group td{padding:3pt 5pt;font-size:8pt}
+    td.fam small{font-size:8pt}
+    .lic{font-size:8.5pt}
+    .tag{font-size:8pt}
+    .card{padding:8pt 10pt;margin:6pt 0}
+    .card h3{font-size:10.5pt}
+    .card p,.note,.callout{font-size:9pt}
+    .note{padding:5pt 8pt;margin-top:5pt}
+    .callout{padding:7pt 9pt;margin:7pt 0}
+    code{font-size:8.5pt}
+    #s1{break-before:page}
+    header{break-after:avoid}
+    .cover-toc{gap:6pt;margin-top:12pt}
+    .cover-toc a{padding:6pt 8pt;break-inside:avoid}
+    .cover-toc b{font-size:9pt}
+    .cover-toc span{font-size:8.5pt}
+    footer{break-before:auto;font-size:8.5pt;margin-top:12pt}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header>
+  <p class="kicker">RUNNING MANUAL · 可长期维护</p>
+  <h1>文生图 / 视频模型速查手册</h1>
+  <p class="sub">三件套 · 显存 · 许可 · 采样组合 · 降噪与 CFG。一页定位，不背全表。</p>
+  <div class="meta">
+    <span class="chip">版本 <b id="ver">v0.1</b></span>
+    <span class="chip">更新 <b id="upd">2026-11-27</b></span>
+    <span class="chip">适用 <b>ComfyUI / SD 系 / FLUX 系 / 视频开源</b></span>
+    <span class="chip">口径 <b>显存为常见区间；许可以仓库 LICENSE 为准</b></span>
+  </div>
+  <div class="actions screen-only">
+    <button class="btn" onclick="window.print()">打印 / 存为 PDF</button>
+    <span class="note" style="display:inline-block;margin-left:8px">Ctrl+P 选 A4；页边距用默认即可。</span>
+  </div>
+</header>
+
+<div class="how">
+  <div class="box"><b>STEP 1 · 定档位</b><span>先判断是“原版”还是“蒸馏”（4–8 步、CFG 1）。档位错，采样器救不回来。</span></div>
+  <div class="box"><b>STEP 2 · 配三件套</b><span>用家族表确认：骨干 / 编码器 / VAE 是否配套，显存够不够，许可能不能商用。</span></div>
+  <div class="box"><b>STEP 3 · 选组合</b><span>按模型照抄一组采样器 + 调度器 + 步数 + CFG；先跑通，再微调。</span></div>
+</div>
+
+<div class="cover-toc">
+  <a href="#s1"><b>01 · 模型家族速查</b><span>22 个家族：三件套、显存、许可、适合谁。先对文件，再看显存，最后看许可。</span></a>
+  <a href="#s2"><b>02 · 采样器与调度器</b><span>13 组照抄组合、9 个调度器、45 个采样器全量索引、后缀词典、档位与 CFG / 步数。</span></a>
+  <a href="#s3"><b>03 · 排错速查</b><span>糊、过饱和、构图重复、偏色、负面词失效……按现象定位，只改一项。</span></a>
+  <a href="#s4"><b>04 · 维护与记录</b><span>数据口径、更新步骤、变更记录。更新只改 DATA，不改排版。</span></a>
+</div>
+
+<nav>
+  <a href="#s1">01 家族速查</a>
+  <a href="#s2">02 采样与调度</a>
+  <a href="#s3">03 排错速查</a>
+  <a href="#s4">04 维护与记录</a>
+</nav>
+
+<section id="s1">
+  <div class="sec-head"><span class="num">01</span><h2>模型家族速查</h2></div>
+  <p class="lead"><b>怎么读：</b>先看第二列的“三件套”能不能对上你手里的文件，再看显存是否够，最后看许可。显存为官方或社区常见口径；量化版另算。</p>
+
+  <div class="table-wrap">
+    <table id="models">
+      <thead><tr><th>家族（年份）</th><th>三件套：骨干 / 编码器 / VAE</th><th>显存</th><th>许可</th><th>适合谁</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p class="note"><b>同名陷阱：</b><code>ae.safetensors</code> 在 FLUX / Z-Image 等家族里都出现过，内容可能不同；换家族时先确认 VAE 是配套那份。出图偏色、发灰、形状报错，优先查 VAE。</p>
+</section>
+
+<section id="s2">
+  <div class="sec-head"><span class="num">02</span><h2>采样器与调度器</h2></div>
+  <p class="lead"><b>一句话：</b>采样器决定“每一步怎么迈”，调度器决定“每一步落在多高的噪声上”。模型决定 80%，这两项是最后 20% 的调味。</p>
+
+  <div class="two">
+    <div class="card"><h3>采样器（Sampler）</h3><p>每步的数值更新方法。影响纹理、对比、收敛速度；<code>heun</code> 这类每步要算两次模型，更慢。</p></div>
+    <div class="card"><h3>调度器（Scheduler）</h3><p>把步数分配到不同噪声高度。影响细节与结构的取舍；换调度器后，步数与 CFG 要重看。</p></div>
+  </div>
+
+  <div class="flow">
+    <svg viewBox="0 0 1000 132" aria-label="采样四层示意">
+      <rect x="10" y="34" width="190" height="64" rx="10" fill="#fdf0e8" stroke="#c2410c"/>
+      <text x="26" y="60" font-size="13" font-weight="700">提示词</text>
+      <text x="26" y="82" font-size="11" class="mut">正向 / 负向</text>
+      <path d="M200 66 L238 66" stroke="#c2410c" stroke-width="2" fill="none" marker-end="url(#a1)"/>
+      <rect x="242" y="34" width="190" height="64" rx="10" fill="#e8f4f1" stroke="#0f766e"/>
+      <text x="258" y="60" font-size="13" font-weight="700">文本编码器</text>
+      <text x="258" y="82" font-size="11" class="mut">CLIP / T5 / Qwen3</text>
+      <path d="M432 66 L470 66" stroke="#c2410c" stroke-width="2" fill="none" marker-end="url(#a1)"/>
+      <rect x="474" y="26" width="250" height="80" rx="10" fill="#fff" stroke="#20242c"/>
+      <text x="490" y="54" font-size="13" font-weight="700">采样器 + 调度器</text>
+      <text x="490" y="76" font-size="11" class="mut">按噪声表一步步去噪</text>
+      <text x="490" y="94" font-size="11" class="mut">步数 × 调度器决定走多远</text>
+      <path d="M724 66 L762 66" stroke="#c2410c" stroke-width="2" fill="none" marker-end="url(#a1)"/>
+      <rect x="766" y="34" width="210" height="64" rx="10" fill="#e8f4f1" stroke="#0f766e"/>
+      <text x="782" y="60" font-size="13" font-weight="700">VAE 解码</text>
+      <text x="782" y="82" font-size="11" class="mut">latent → 像素</text>
+      <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c2410c"/></marker></defs>
+    </svg>
+  </div>
+
+  <h3 style="font-size:15px;margin:18px 0 6px">常用组合：先照抄这 13 行</h3>
+  <div class="table-wrap">
+    <table id="combos">
+      <thead><tr><th>场景 / 档位</th><th>采样器</th><th>调度器</th><th>步数</th><th>CFG</th><th>备注</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p class="note"><b>纪律：</b>采样器与调度器是一对；只改其中一个、却不同时看步数与 CFG，很容易得出“这个采样器不行”的错误结论。</p>
+
+  <h3 style="font-size:15px;margin:20px 0 6px">调度器全表（9 个）</h3>
+  <div class="table-wrap">
+    <table id="schedulers">
+      <thead><tr><th>调度器</th><th>它在干什么</th><th>适合</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <h3 style="font-size:15px;margin:20px 0 6px">后缀词典：名字长在哪</h3>
+  <div class="mini">
+    <div class="m"><b>_ancestral</b><span>每步回加噪声。多样性、构图更活；不会收敛到一张“确定图”。</span></div>
+    <div class="m"><b>_sde</b><span>随机微分方程版。比 ancestral 温和，细节与多样性更好，通常更慢。</span></div>
+    <div class="m"><b>_cfg_pp</b><span>CFG++。低 CFG（2–5）时更稳、少过饱和；高 CFG 场景收益小。</span></div>
+    <div class="m"><b>_gpu</b><span>同一算法的 GPU 实现。结果近似，通常更快；优先试。</span></div>
+    <div class="m"><b>_heun</b><span>加二阶校正。每步约两次模型调用；慢，但低步数更准。</span></div>
+    <div class="m"><b>2s / 2m / 3m</b><span>单步 / 多步 / 三阶多步。数字越大越精细，也越慢、越吃显存。</span></div>
+  </div>
+
+  <h3 style="font-size:15px;margin:20px 0 6px">采样器全量索引（45 个）</h3>
+  <p class="lead" style="font-size:12.5px;margin:0 0 8px">按家族分组。先看“什么时候用”，名字里的后缀查上面词典；不确定就选标了“默认/首选”的那行。</p>
+  <div class="table-wrap">
+    <table id="samplers">
+      <thead><tr><th>采样器</th><th>它是什么</th><th>什么时候用</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <h3 style="font-size:15px;margin:20px 0 6px">采样器家族：先认三类</h3>
+  <div class="mini">
+    <div class="m"><b>Euler 系</b><span><code>euler</code> 稳、兜底；<code>euler_ancestral</code> 每步加一点噪声，更有变化。</span></div>
+    <div class="m"><b>DPM 系</b><span><code>dpmpp_2m</code> 细节好、老模型万能；<code>dpmpp_sde</code> 随机性更强。</span></div>
+    <div class="m"><b>新求解器</b><span><code>res_multistep</code>、<code>seeds_2/3</code>、<code>uni_pc</code>。少步/新模型优先，别背。</span></div>
+  </div>
+
+  <h3 style="font-size:15px;margin:20px 0 6px">档位与参数：CFG / 步数</h3>
+  <div class="table-wrap">
+    <table id="tiers">
+      <thead><tr><th>档位</th><th>步数</th><th>CFG</th><th>说明</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div class="callout bad">
+    <b>降噪不是“强度”，是“从时间轴哪一段开始”。</b>文生图设 0.5 也能出图：ComfyUI 会按 <code>steps/0.5</code> 重新排一张更长的噪声表，只取最后一段——相当于跳过前半段高噪声，从“半成品噪声”开始画。构图更平、细节更软，种子多样性也变小。文生图保持 <b>1.0</b>；降噪 <0.4–0.7 是给图生图/重绘保留原图结构用的。
+  </div>
+</section>
+
+<section id="s3">
+  <div class="sec-head"><span class="num">03</span><h2>排错速查</h2></div>
+  <p class="lead">先按现象定位，再只改一项。一次改三个参数，等于没改。</p>
+  <div class="table-wrap">
+    <table id="pitfalls">
+      <thead><tr><th>现象</th><th>最可能的原因</th><th>先试什么</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div class="callout good" style="margin-top:14px">
+    <b>通用兜底：</b>拿不准时，回到 <code>euler + normal</code>、步数 20–30、CFG 按档位，再固定种子只改一个变量。90% 的“玄学”都能这样定位。
+  </div>
+</section>
+
+<section id="s4">
+  <div class="sec-head"><span class="num">04</span><h2>维护与更新记录</h2></div>
+  <p class="lead"><b>这本手册是活文档。</b>所有内容集中在文件顶部的 <code>DATA</code> 里；更新时只改数组、版本号和下表，不需要动排版。</p>
+
+  <div class="two">
+    <div class="card">
+      <h3>更新步骤</h3>
+      <p>1. 搜索 <code>const DATA</code>，修改 <code>models</code> / <code>combos</code> 等数组。<br>
+      2. 改 <code>VERSION</code> 与 <code>UPDATED</code>。<br>
+      3. 在更新记录里加一行。<br>
+      4. 刷新页面，Ctrl+P 存一份新的 A4 PDF。</p>
+    </div>
+    <div class="card">
+      <h3>数据口径</h3>
+      <p>显存写区间，不写单点；许可以仓库 LICENSE 为准；日期用首次公开/开源时间。未核实的条目标 <code>status:"draft"</code>，页面会显示“待核对”。</p>
+    </div>
+  </div>
+
+  <div class="table-wrap" style="margin-top:14px">
+    <table id="changelog">
+      <thead><tr><th>版本</th><th>日期</th><th>变更</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p class="note"><b>小提醒：</b>更新模型行时，顺手核对三件套是否配套；许可证收紧（研究许可、营收阈值、地域限制）比参数变化更值得记录。</p>
+</section>
+
+<footer>
+  <p>口径与来源：ComfyUI 官方节点文档与源码（<code>nodes.py</code> / <code>samplers.py</code>）；Z-Image、Qwen-Image、FLUX.2 / FLUX 3 Klein、GLM-Image、Wan 2.2、HunyuanVideo 1.5、LTX-2.5、MiniMax H3 官方仓库与模型卡。数据截至 <span id="upd2">2026-11-27</span>。</p>
+  <p>单文件手册 · 更新只改 <code>DATA</code> · 打印使用 A4 纵向，页边距默认。</p>
+</footer>
+
+</div>
+
+<script>
+const DATA = {
+  VERSION: "v0.2",
+  UPDATED: "2026-11-27",
+  models: [
+    { group: "图像 · 开源" },
+    { fam: "SD 1.5 / 2.x", year: "2022", kit: "UNet 0.86B / CLIP-L（2.x 为 OpenCLIP）/ 4 通道", vram: "6–8G", lic: "OpenRAIL", licType: "open", use: "生态母体，LoRA 与 ControlNet 最多" },
+    { fam: "SDXL", year: "2023", kit: "UNet 2.6B / CLIP-L + bigG / SDXL 4 通道", vram: "8–12G", lic: "OpenRAIL++", licType: "open", use: "写实、设计稿；配件生态第二" },
+    { fam: "SD 3.5", year: "2024", kit: "MMDiT 8B / CLIP-L + CLIP-G + T5 / 16 通道", vram: "12–24G", lic: "社区（<100 万美元）", licType: "open", use: "SD 血统的最后一版" },
+    { fam: "FLUX.1", year: "2024", kit: "12B 混合 DiT / T5-XXL + CLIP-L / ae（16 通道）", vram: "12–24G", lic: "dev 非商用；schnell Apache", licType: "part", use: "2024 下半年的事实标准" },
+    { fam: "FLUX.2 klein", year: "2026", kit: "4B DiT / Qwen3-4B / flux2-vae", vram: "8G（峰值 13G）", lic: "4B Apache；9B 非商用", licType: "part", use: "8G 可商用 + 能改图" },
+    { fam: "FLUX 3 Klein", year: "2026", kit: "5.6B DiT / Qwen3-VL-4B + 9B 提示词增强器 / flux2-vae", vram: "8G int8", lic: "Kommunity（<500 万美元）", licType: "part", use: "4K、坐标排布、区域编辑" },
+    { fam: "Qwen-Image 1", year: "2025", kit: "20B MMDiT / Qwen2.5-VL-7B / 16 通道", vram: "12–24G", lic: "Apache 2.0", licType: "open", use: "中文海报、长文本" },
+    { fam: "Qwen-Image 2.1", year: "2026", kit: "7B 单流 DiT / Qwen3-VL-8B / 专用 VAE", vram: "8–12G", lic: "研究许可（非商用）", licType: "closed", use: "透明图、多参考编辑" },
+    { fam: "Z-Image", year: "2025/26", kit: "6B S3-DiT / Qwen3-4B / ae（16 通道）", vram: "8–16G", lic: "Apache 2.0", licType: "open", use: "轻量、中文、可商用" },
+    { fam: "GLM-Image", year: "2026", kit: "9B 自回归 + 7B DiT 解码 / GLM-4-9B / 自带", vram: "12–16G（量化）", lic: "权重 MIT", licType: "open", use: "知识图、海报文字" },
+    { fam: "HiDream-I1", year: "2025", kit: "17B MoE DiT / CLIP-L + bigG + T5 + Llama-3.1-8B / FLUX VAE", vram: "16–24G", lic: "MIT", licType: "open", use: "复杂提示；部署较重" },
+    { fam: "Lumina 2.0", year: "2025", kit: "2.6B DiT / Gemma-2-2B / FLUX VAE", vram: "8–12G", lic: "Apache 2.0", licType: "open", use: "小模型 + 小编码器样板" },
+    { fam: "混元图像 3.0", year: "2025", kit: "80B MoE 自回归 / 原生多模态前端 / 自带", vram: "数据中心级", lic: "腾讯社区", licType: "part", use: "知识密集；个人不友好" },
+    { group: "图像 · 闭源" },
+    { fam: "Seedream 4.0 / 5.x", year: "2025–26", kit: "闭源 DiT + 高压缩 VAE + 检索", vram: "—", lic: "闭源", licType: "closed", use: "中文商业海报、排版" },
+    { fam: "Nano Banana 2.0", year: "2026", kit: "闭源多模态", vram: "—", lic: "闭源", licType: "closed", use: "一致性、对话式改图" },
+    { group: "视频 · 开源" },
+    { fam: "Wan 2.2", year: "2025", kit: "5B 稠密 / 27B 双专家 MoE / umt5-xxl / 3D VAE", vram: "8–24G", lic: "Apache 2.0", licType: "open", use: "8G 出片首选" },
+    { fam: "HunyuanVideo 1.5", year: "2025", kit: "8.3B DiT / Qwen2.5-VL-7B + byT5 / 视频 VAE", vram: "14G 起", lic: "腾讯社区（部分除外）", licType: "part", use: "轻量文生视频" },
+    { fam: "LTX-2.5", year: "2026", kit: "48 层 AV DiT / Gemma 4 / 视频+音频 VAE", vram: "16–32G", lic: "LTX 社区", licType: "part", use: "音视频同出" },
+    { fam: "MiniMax H3", year: "2026", kit: "19.3B AV DiT / Qwen3-VL-32B / 双 VAE", vram: "8G 量化 / 16G", lic: "社区（带条件）", licType: "part", use: "画质与音频；2K 需闭源" },
+    { group: "视频 · 闭源" },
+    { fam: "Kling 3.0", year: "2026", kit: "闭源，原生 4K", vram: "—", lic: "闭源", licType: "closed", use: "动作、长镜头" },
+    { fam: "Seedance 2.5", year: "2026", kit: "闭源，多模态参考", vram: "—", lic: "闭源", licType: "closed", use: "商用短片、批量" },
+    { fam: "Veo 3.1", year: "2025–26", kit: "闭源，原生音频", vram: "—", lic: "闭源", licType: "closed", use: "影视感、对白与音效" }
+  ],
+  combos: [
+    { scene: "SD1.5 通用", sampler: "dpmpp_2m", sch: "karras", steps: "20–30", cfg: "6–8", note: "老模型万能组合" },
+    { scene: "SD1.5 动漫 / 细节", sampler: "dpmpp_2s_ancestral", sch: "karras", steps: "20–30", cfg: "6–8", note: "二次元经典组合" },
+    { scene: "SD1.5 要变化", sampler: "euler_ancestral", sch: "normal", steps: "20–30", cfg: "6–7", note: "随机性更强，构图更活" },
+    { scene: "SD1.5 低 CFG（3–5）", sampler: "dpmpp_2m_cfg_pp", sch: "karras", steps: "20–30", cfg: "3–5", note: "CFG++ 少发焦" },
+    { scene: "SDXL", sampler: "dpmpp_2m", sch: "karras", steps: "25–30", cfg: "5–7", note: "1024 原生" },
+    { scene: "SD3.5", sampler: "dpmpp_2m", sch: "simple", steps: "约 28", cfg: "约 4.5", note: "三编码器系" },
+    { scene: "FLUX.1 dev", sampler: "euler", sch: "simple", steps: "20–28", cfg: "3.5", note: "官方口径附近" },
+    { scene: "蒸馏系（schnell / Turbo）", sampler: "euler 或 res_multistep", sch: "simple", steps: "4–8", cfg: "1.0", note: "别套原版参数" },
+    { scene: "Z-Image Turbo", sampler: "res_multistep", sch: "simple", steps: "8", cfg: "1.0", note: "官方工作流" },
+    { scene: "Qwen-Image 2.1", sampler: "res_multistep", sch: "simple", steps: "官方默认（Turbo 8）", cfg: "官方默认", note: "照官方工作流" },
+    { scene: "少步 8–15", sampler: "uni_pc", sch: "beta 或 kl_optimal", steps: "10–15", cfg: "按档位", note: "少步优先试 uni_pc" },
+    { scene: "高质量慢跑", sampler: "dpmpp_3m_sde 或 sa_solver", sch: "karras", steps: "30–40", cfg: "按档位", note: "时间换细节" },
+    { scene: "兜底 / 未知模型", sampler: "euler", sch: "normal", steps: "20–30", cfg: "按档位", note: "先跑通再调" }
+  ],
+  schedulers: [
+    { name: "normal", what: "时间步均匀分布，最朴素", fit: "通用兜底；拿不准就它" },
+    { name: "karras", what: "低噪声段加密，细节更锐", fit: "SD1.5 / SDXL 常用" },
+    { name: "simple", what: "sigma 线性简化，少步稳定", fit: "FLUX、蒸馏、Z-Image" },
+    { name: "sgm_uniform", what: "sigma 空间均匀", fit: "FLUX / SD3 常见" },
+    { name: "beta", what: "Beta 分布重排（α=β=0.6）", fit: "少步均衡，karras 的温和版" },
+    { name: "exponential", what: "指数间隔，高噪声段更密", fit: "老模型 / 特殊题材" },
+    { name: "ddim_uniform", what: "DDIM 时间步均匀", fit: "配 ddim 采样器" },
+    { name: "linear_quadratic", what: "线性转二次，低噪声更多", fit: "少步 / 要细节" },
+    { name: "kl_optimal", what: "KL 最优步长分配", fit: "少步高质量" }
+  ],
+  samplersFull: [
+    { group: "Euler 系 · 一阶，每步 1 次模型" },
+    { name: "euler", what: "最朴素的一阶求解，稳定可复现", use: "默认兜底；任何模型先跑它" },
+    { name: "euler_cfg_pp", what: "Euler + CFG++", use: "CFG 2–5、画面发焦时" },
+    { name: "euler_ancestral", what: "Euler + 每步回加噪声", use: "要变化、构图更活" },
+    { name: "euler_ancestral_cfg_pp", what: "祖先 Euler + CFG++", use: "低 CFG + 要变化" },
+    { group: "Heun / 指数 Heun · 二阶，每步约 2 次模型" },
+    { name: "heun", what: "二阶预测-校正", use: "8–20 步，原版模型更准" },
+    { name: "heunpp2", what: "改进 Heun，少步更稳", use: "10–20 步；想换口味" },
+    { name: "exp_heun_2_x0", what: "指数 Heun + x0 预测（新）", use: "少步、想试新解" },
+    { name: "exp_heun_2_x0_sde", what: "上者 + SDE 噪声", use: "少步 + 要多样性" },
+    { group: "DPM-Solver · 旧 DPM 系" },
+    { name: "dpm_2", what: "二阶 DPM-Solver", use: "20–30 步，质量稳" },
+    { name: "dpm_2_ancestral", what: "DPM2 + 祖先噪声", use: "要变化" },
+    { name: "lms", what: "线性多步，1 次/步", use: "20 步以上；少步不稳" },
+    { name: "dpm_fast", what: "固定步长快速版", use: "任意步数；精度一般" },
+    { name: "dpm_adaptive", what: "自适应步长，忽略步数", use: "让它自己决定步数；速度不可控" },
+    { group: "DPM++ 系 · 最常用" },
+    { name: "dpmpp_2s_ancestral", what: "2S 祖先，口碑好", use: "动漫/写实 20–30 步 + karras" },
+    { name: "dpmpp_2s_ancestral_cfg_pp", what: "2S 祖先 + CFG++", use: "低 CFG 场景" },
+    { name: "dpmpp_2m", what: "多步，1 次/步，快且稳", use: "默认首选；SD1.5 / SDXL" },
+    { name: "dpmpp_2m_cfg_pp", what: "2M + CFG++", use: "CFG 3–6" },
+    { name: "dpmpp_sde", what: "单步 SDE，细节多", use: "细节/质感；比 2M 慢" },
+    { name: "dpmpp_sde_gpu", what: "同算法的 GPU 实现", use: "想快一点；结果近似" },
+    { name: "dpmpp_2m_sde", what: "2M + SDE，1 次/步", use: "细节与多样性的平衡" },
+    { name: "dpmpp_2m_sde_gpu", what: "GPU 实现", use: "同上，优先试" },
+    { name: "dpmpp_2m_sde_heun", what: "2M SDE + Heun 校正，2 次/步", use: "质量优先；更慢" },
+    { name: "dpmpp_2m_sde_heun_gpu", what: "GPU 实现", use: "同上" },
+    { name: "dpmpp_3m_sde", what: "三阶多步 SDE", use: "高步数高质量；更吃时间/显存" },
+    { name: "dpmpp_3m_sde_gpu", what: "GPU 实现", use: "同上" },
+    { group: "老算法与专用" },
+    { name: "ddpm", what: "原始 DDPM，随机性强", use: "一般不用；研究/对照" },
+    { name: "lcm", what: "LCM 专用", use: "配 LCM LoRA / 蒸馏模型，1–4 步、CFG 1–2" },
+    { name: "ipndm", what: "改进 PNDM 多步", use: "20 步以上老模型" },
+    { name: "ipndm_v", what: "iPNDM 变体", use: "与 ipndm 对照" },
+    { name: "deis", what: "指数积分多步", use: "20 步以上，质量稳" },
+    { name: "ddim", what: "确定性 DDIM", use: "配 ddim_uniform；质量一般" },
+    { name: "uni_pc", what: "统一预测-校正", use: "8–15 步首选之一" },
+    { name: "uni_pc_bh2", what: "UniPC 变体", use: "与 uni_pc 对照" },
+    { group: "新求解器 · 2025–26" },
+    { name: "res_multistep", what: "新多步求解器", use: "Z-Image / Qwen-Image 官方常用；4–8 步" },
+    { name: "res_multistep_cfg_pp", what: "+ CFG++", use: "低 CFG 新模型" },
+    { name: "res_multistep_ancestral", what: "+ 祖先噪声", use: "要变化" },
+    { name: "res_multistep_ancestral_cfg_pp", what: "两者叠加", use: "低 CFG + 变化" },
+    { name: "seeds_2", what: "SEEDS 二阶（新）", use: "少步高质量；当黑盒对照" },
+    { name: "seeds_3", what: "SEEDS 三阶", use: "更高质量、更慢" },
+    { name: "sa_solver", what: "随机 Adams 求解", use: "高质量慢跑" },
+    { name: "sa_solver_pece", what: "SA-Solver + PECE", use: "质量优先，更慢" },
+    { name: "gradient_estimation", what: "梯度估计求解（新）", use: "实验性；固定种子对照" },
+    { name: "gradient_estimation_cfg_pp", what: "+ CFG++", use: "同上；低 CFG" },
+    { name: "er_sde", what: "指数积分 SDE（新）", use: "实验性；少步质感" },
+    { name: "cfgpp_ud10_ab", what: "CFG++ 组合变体（新）", use: "实验性；低 CFG" }
+  ],
+  tiers: [
+    { tier: "原版 SD1.5", steps: "20–30", cfg: "6–8", note: "CFG 超过 9 容易过饱和" },
+    { tier: "原版 SDXL", steps: "25–30", cfg: "5–7", note: "1024 原生，别硬拉更高" },
+    { tier: "原版 SD3.5 / FLUX dev", steps: "20–28", cfg: "3.5–4.5", note: "流匹配模型 CFG 更低" },
+    { tier: "蒸馏（schnell / Turbo / Z-Image）", steps: "4–8", cfg: "1.0", note: "参数必须成对套" },
+    { tier: "新单流（Qwen-Image 2.1）", steps: "官方默认", cfg: "官方默认", note: "40 步 / Turbo 8 步两档" },
+    { tier: "视频（Wan / HV 1.5 / H3）", steps: "官方工作流", cfg: "官方工作流", note: "帧数与分辨率优先" }
+  ],
+  pitfalls: [
+    { sym: "糊、细节软", cause: "步数不足；或降噪 <1；或 VAE 不配对", fix: "步数 +5、确认降噪 1.0、换 karras" },
+    { sym: "过饱和、发焦、边缘硬", cause: "CFG 过高", fix: "CFG 降 1–2；先回到 6–7" },
+    { sym: "构图重复、平淡", cause: "种子固定太久；降噪 <1；采样器太保守", fix: "换种子；降噪回 1.0；试 euler_ancestral" },
+    { sym: "偏色、发灰", cause: "VAE 与家族不配套", fix: "换回配套 VAE；核对通道数" },
+    { sym: "加了步数没提升", cause: "撞上蒸馏档甜点区", fix: "回到 4–8 步、CFG 1" },
+    { sym: "负面词没反应", cause: "CFG=1，无条件分支被乘零", fix: "CFG 提到 5 以上" },
+    { sym: "很慢但画质没变", cause: "heun 类每步两次模型；步数过高", fix: "换 euler / dpmpp_2m；减步数" }
+  ],
+  changelog: [
+    { ver: "v0.2", date: "2026-11-27", change: "扩写采样器/调度器：45 个采样器全量索引、9 个调度器、后缀词典、组合扩到 13 组" },
+    { ver: "v0.1", date: "2026-11-27", change: "初版：家族表 22 行、8 组组合、排错表" }
+  ]
+};
+
+const $ = s => document.querySelector(s);
+function licCell(lic, type){
+  const cls = type === "open" ? "open" : type === "part" ? "part" : "closed";
+  return `<span class="lic ${cls}">${lic}</span>`;
+}
+function renderModels(){
+  const rows = DATA.models.map(m => m.group
+    ? `<tr class="group"><td colspan="5">${m.group}</td></tr>`
+    : `<tr><td class="fam">${m.fam}<small>${m.year}</small></td><td>${m.kit}</td><td class="num">${m.vram}</td><td>${licCell(m.lic, m.licType)}</td><td>${m.use}</td></tr>`
+  ).join("");
+  $("#models tbody").innerHTML = rows;
+}
+function renderCombos(){
+  $("#combos tbody").innerHTML = DATA.combos.map(c =>
+    `<tr><td class="fam">${c.scene}</td><td><code>${c.sampler}</code></td><td><code>${c.sch}</code></td><td class="num">${c.steps}</td><td class="num">${c.cfg}</td><td>${c.note}</td></tr>`
+  ).join("");
+}
+function renderSchedulers(){
+  $("#schedulers tbody").innerHTML = DATA.schedulers.map(s =>
+    `<tr><td><code>${s.name}</code></td><td>${s.what}</td><td>${s.fit}</td></tr>`
+  ).join("");
+}
+function renderSamplers(){
+  $("#samplers tbody").innerHTML = DATA.samplersFull.map(s => s.group
+    ? `<tr class="group"><td colspan="3">${s.group}</td></tr>`
+    : `<tr><td><code>${s.name}</code></td><td>${s.what}</td><td>${s.use}</td></tr>`
+  ).join("");
+}
+function renderTiers(){
+  $("#tiers tbody").innerHTML = DATA.tiers.map(t =>
+    `<tr><td class="fam">${t.tier}</td><td class="num">${t.steps}</td><td class="num">${t.cfg}</td><td>${t.note}</td></tr>`
+  ).join("");
+}
+function renderPitfalls(){
+  $("#pitfalls tbody").innerHTML = DATA.pitfalls.map(p =>
+    `<tr><td class="fam">${p.sym}</td><td>${p.cause}</td><td>${p.fix}</td></tr>`
+  ).join("");
+}
+function renderChangelog(){
+  $("#changelog tbody").innerHTML = DATA.changelog.map(c =>
+    `<tr><td class="num">${c.ver}</td><td class="num">${c.date}</td><td>${c.change}</td></tr>`
+  ).join("");
+}
+function renderMeta(){
+  $("#ver").textContent = DATA.VERSION;
+  $("#upd").textContent = DATA.UPDATED;
+  $("#upd2").textContent = DATA.UPDATED;
+  document.title = "文生图 / 视频模型速查手册 " + DATA.VERSION;
+}
+renderModels(); renderCombos(); renderSchedulers(); renderSamplers(); renderTiers(); renderPitfalls(); renderChangelog(); renderMeta();
+</script>
+</body>
+</html>
